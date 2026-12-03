@@ -25,6 +25,10 @@ jobs:
           cd /tmp/vdpm
           ./bootstrap-vitasdk.sh
           ./install-all.sh
+      - name: Update vitaShaRK (current vitaGL needs a newer one than vdpm ships)
+        run: |
+          git clone --depth 1 https://github.com/Rinnegatamante/vitaShaRK /tmp/vitashark
+          make -C /tmp/vitashark -j4 install
       - name: Fetch vitaGL
         run: git clone --depth 1 https://github.com/Rinnegatamante/vitaGL lib/vitagl
       - name: Build
