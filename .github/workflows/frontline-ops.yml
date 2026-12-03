@@ -5,6 +5,8 @@ on:
       - 'frontline-ops/**'
       - '.github/workflows/frontline-ops.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +28,14 @@ jobs:
         with:
           name: frontline-ops-vpk
           path: frontline-ops/build/frontline.vpk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: frontline-ops-latest
+          name: Frontline Ops (latest build)
+          body: |
+            PS Vita VPK built from commit ${{ github.sha }}.
+            Install: copy frontline.vpk to ux0: and open it in VitaShell.
+          files: frontline-ops/build/frontline.vpk
+          make_latest: true
