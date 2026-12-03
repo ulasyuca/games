@@ -1,0 +1,55 @@
+name: Build Earn to Die 2 loader (PS Vita VPK)
+on:
+  push:
+    paths:
+      - 'earntodie2-vita/**'
+      - '.github/workflows/earntodie2-vita.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: earntodie2-vita
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install VitaSDK (softfp) + packages
+        run: |
+          echo "VITASDK=$HOME/vitasdk" >> $GITHUB_ENV
+          echo "$HOME/vitasdk/bin" >> $GITHUB_PATH
+          export VITASDK=$HOME/vitasdk
+          export PATH=$VITASDK/bin:$PATH
+          git clone --depth 1 https://github.com/vitasdk-softfp/vdpm /tmp/vdpm
+          cd /tmp/vdpm
+          ./bootstrap-vitasdk.sh
+          ./install-all.sh
+      - name: Fetch vitaGL
+        run: git clone --depth 1 https://github.com/Rinnegatamante/vitaGL lib/vitagl
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 2>&1 | tee build.log
+          test -f build/EarnToDie2.vpk
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etd2-build-log
+          path: earntodie2-vita/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earntodie2-vita-vpk
+          path: earntodie2-vita/build/EarnToDie2.vpk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: earntodie2-vita-latest
+          name: Earn to Die 2 Vita loader (latest test build)
+          prerelease: true
+          body: |
+            Test build of the Earn to Die 2 PS Vita loader, commit ${{ github.sha }}.
+            See earntodie2-vita/README.md for installation. You must supply your own game files.
+          files: earntodie2-vita/build/EarnToDie2.vpk
