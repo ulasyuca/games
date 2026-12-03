@@ -1,0 +1,5 @@
+build/
+*.vpk
+frontline_pc
+*.ppm
+frontline_settings.bin
